@@ -49,7 +49,6 @@ export function Hero() {
   return (
     <header className="hero" ref={heroRef}>
       <div className="hero__text">
-        <p className="kicker">An interactive explainer · CS375H</p>
         <h1>
           Make it <em>linear</em>.
         </h1>
@@ -57,7 +56,6 @@ export function Hero() {
           How a neural network reshapes data, one layer and one training step at a time, until a plain straight line can
           finish the job.
         </p>
-        <p className="byline">Om Rana</p>
         <a className="hero__cue" href="#challenge">
           Start with a challenge ↓
         </a>

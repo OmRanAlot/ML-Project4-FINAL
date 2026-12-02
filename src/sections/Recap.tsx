@@ -91,8 +91,10 @@ export function Recap() {
           Manifolds, and Topology" (2014); Yizhe Ang's <em>Matrix Explorable</em>; TensorFlow Playground; Karpathy's
           ConvNetJS 2D demo; R2D3's <em>A Visual Introduction to Machine Learning</em>.
         </p>
+        <p className="hint">
+          Two questions left: are more layers always better, and what happens on a real-life dataset? Keep scrolling.
+        </p>
       </div>
-      <footer className="footer">Om Rana · CS375H · Made with React, D3 and three.js</footer>
     </section>
   );
 }

@@ -36,6 +36,8 @@ export interface Plane2DProps {
   field?: FieldLayer | null;
   line?: { line: Line; color?: string; opacity?: number; dashed?: boolean } | null;
   wrongMask?: Uint8Array | null;
+  /** 1 = draw that point as an outlined ring instead of a filled dot (e.g. held-out data). */
+  hollowMask?: Uint8Array | null;
   highlight?: number | null;
   pointRadius?: number;
   pointOpacity?: number;
@@ -164,14 +166,21 @@ export function Plane2D(props: Plane2DProps) {
     }
 
     const r = props.pointRadius ?? Math.max(2.2, size / 190);
-    const { positions, labels, wrongMask } = props;
+    const { positions, labels, wrongMask, hollowMask } = props;
     ctx.globalAlpha = props.pointOpacity ?? 0.92;
+    ctx.lineWidth = 1.3;
     for (let i = 0; i < labels.length; i++) {
       const [px, py] = scales.toPx(positions[2 * i], positions[2 * i + 1]);
       ctx.beginPath();
-      ctx.arc(px, py, r, 0, Math.PI * 2);
-      ctx.fillStyle = classColor(labels[i]);
-      ctx.fill();
+      if (hollowMask?.[i]) {
+        ctx.arc(px, py, r * 0.9, 0, Math.PI * 2);
+        ctx.strokeStyle = classColor(labels[i]);
+        ctx.stroke();
+      } else {
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.fillStyle = classColor(labels[i]);
+        ctx.fill();
+      }
     }
     ctx.globalAlpha = 1;
     if (wrongMask) {

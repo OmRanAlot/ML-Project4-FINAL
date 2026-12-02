@@ -160,6 +160,47 @@ export function InsideBlock() {
             display
             math={String.raw`\begin{gathered}\textcolor{${COLORS.layers[block + 1]}}{h_{${block + 1}}} = W_2\,\mathrm{ReLU}\!\left(W_1\,${block === 0 ? "x" : `\\textcolor{${COLORS.layers[block]}}{h_{${block}}}`} + b_1\right) + b_2 \\ W_1 \in \mathbb{R}^{128\times 2},\quad W_2 \in \mathbb{R}^{2\times 128}\end{gathered}`}
           />
+          <details className="glossary">
+            <summary>What are W and b?</summary>
+            <p>
+              They're the numbers the network <em>learns</em>. Nobody sets them by hand; training (section 04) nudges them
+              until the moons come apart. Each block has its own four.
+            </p>
+            <dl>
+              <div>
+                <dt>
+                  <Tex math="W_1" /> <span className="muted">128 × 2 weights</span>
+                </dt>
+                <dd>
+                  128 directions in the plane, one per neuron. Multiplying by <Tex math="W_1" /> asks "how far along each
+                  direction is this point?"
+                </dd>
+              </div>
+              <div>
+                <dt>
+                  <Tex math="b_1" /> <span className="muted">128 biases</span>
+                </dt>
+                <dd>
+                  One offset per neuron. It slides the line where that neuron's measurement crosses zero, which is exactly
+                  where ReLU will start cutting.
+                </dd>
+              </div>
+              <div>
+                <dt>
+                  <Tex math="W_2" /> <span className="muted">2 × 128 weights</span>
+                </dt>
+                <dd>
+                  How much each of the 128 neurons pushes the point left/right and up/down when we come back to 2D.
+                </dd>
+              </div>
+              <div>
+                <dt>
+                  <Tex math="b_2" /> <span className="muted">2 biases</span>
+                </dt>
+                <dd>One final shift that slides the whole result over.</dd>
+              </div>
+            </dl>
+          </details>
           <div className="stage">
             <span className="stage__num">①</span> <b>Lift: 2 → 128.</b> <Tex math={String.raw`W_1 h + b_1`} /> measures
             the point 128 different ways. Each row of <Tex math="W_1" /> is a direction, so each number says how far the

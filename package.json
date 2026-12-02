@@ -8,7 +8,8 @@
     "build": "tsc --noEmit -p tsconfig.json && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "train": "python training/train.py"
+    "train": "python training/train.py",
+    "train:messy": "python training/train_messy.py"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

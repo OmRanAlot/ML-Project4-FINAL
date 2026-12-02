@@ -66,9 +66,9 @@ class Block(nn.Module):
 
 
 class Net(nn.Module):
-    def __init__(self, use_relu: bool) -> None:
+    def __init__(self, use_relu: bool, n_blocks: int = N_BLOCKS) -> None:
         super().__init__()
-        self.blocks = nn.ModuleList([Block(use_relu) for _ in range(N_BLOCKS)])
+        self.blocks = nn.ModuleList([Block(use_relu) for _ in range(n_blocks)])
         self.head = nn.Linear(2, 1)
 
     def forward(self, x: torch.Tensor) -> tuple[torch.Tensor, list[torch.Tensor]]:

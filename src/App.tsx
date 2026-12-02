@@ -11,6 +11,7 @@ import { WhyRelu } from "./sections/WhyRelu";
 const Tower = lazy(() => import("./sections/Tower").then((m) => ({ default: m.Tower })));
 import { Payoff } from "./sections/Payoff";
 import { Recap } from "./sections/Recap";
+import { Beyond } from "./sections/Beyond";
 
 export function App() {
   return (
@@ -28,6 +29,8 @@ export function App() {
         </Suspense>
         <Payoff />
         <Recap />
+        <Beyond />
+        <footer className="footer"><a className="footer no-underline" target="_blank" href="https://github.com/OmRanAlot">Om Rana</a> · CS375H · Made with React, D3 and three.js</footer>
       </main>
     </NetworkProvider>
   );
