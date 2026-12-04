@@ -8,7 +8,7 @@ export const COLORS = {
   ink: "#ebe7dc",
   muted: "#8d92a0",
   faint: "#262b38",
-  class0: "#58c4dd",
+  class0: "#4d8dff",
   class1: "#f2b33d",
   wrong: "#ff5a6a",
   grid: "rgba(150, 170, 215, 0.24)",

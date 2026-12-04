@@ -51,10 +51,10 @@ def make_data() -> tuple[np.ndarray, np.ndarray]:
 
 
 class Block(nn.Module):
-    def __init__(self, use_relu: bool) -> None:
+    def __init__(self, use_relu: bool, hidden: int = HIDDEN) -> None:
         super().__init__()
-        self.up = nn.Linear(2, HIDDEN)
-        self.down = nn.Linear(HIDDEN, 2)
+        self.up = nn.Linear(2, hidden)
+        self.down = nn.Linear(hidden, 2)
         self.use_relu = use_relu
 
     def hidden(self, h: torch.Tensor) -> torch.Tensor:
@@ -66,9 +66,9 @@ class Block(nn.Module):
 
 
 class Net(nn.Module):
-    def __init__(self, use_relu: bool, n_blocks: int = N_BLOCKS) -> None:
+    def __init__(self, use_relu: bool, widths: tuple[int, ...] = (HIDDEN,) * N_BLOCKS) -> None:
         super().__init__()
-        self.blocks = nn.ModuleList([Block(use_relu) for _ in range(n_blocks)])
+        self.blocks = nn.ModuleList([Block(use_relu, w) for w in widths])
         self.head = nn.Linear(2, 1)
 
     def forward(self, x: torch.Tensor) -> tuple[torch.Tensor, list[torch.Tensor]]:
@@ -85,9 +85,10 @@ def identity_init(net: Net, rng: np.random.Generator) -> None:
     probe = rng.uniform(-3.2, 3.2, size=(4000, 2)).astype(np.float32)
     with torch.no_grad():
         for block in net.blocks:
-            angles = rng.uniform(0, 2 * np.pi, HIDDEN)
-            w1 = np.stack([np.cos(angles), np.sin(angles)], axis=1) * rng.uniform(0.6, 1.4, (HIDDEN, 1))
-            b1 = rng.uniform(-2.5, 2.5, HIDDEN)
+            hidden = block.up.out_features
+            angles = rng.uniform(0, 2 * np.pi, hidden)
+            w1 = np.stack([np.cos(angles), np.sin(angles)], axis=1) * rng.uniform(0.6, 1.4, (hidden, 1))
+            b1 = rng.uniform(-2.5, 2.5, hidden)
             block.up.weight.copy_(torch.tensor(w1, dtype=torch.float32))
             block.up.bias.copy_(torch.tensor(b1, dtype=torch.float32))
             feats = block.hidden(torch.tensor(probe)).numpy()

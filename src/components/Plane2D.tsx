@@ -25,6 +25,11 @@ export interface FieldLayer {
   opacity?: number;
   /** Draw the p = 0.5 contour as a crisp boundary. */
   contour?: boolean;
+  /**
+   * That contour precomputed at a finer resolution, as flat [x, y, ...] polylines in plot coordinates.
+   * Used instead of tracing `values`, whose lattice can miss features narrower than a cell.
+   */
+  lines?: readonly Float32Array[];
 }
 
 export interface Plane2DProps {
@@ -36,8 +41,6 @@ export interface Plane2DProps {
   field?: FieldLayer | null;
   line?: { line: Line; color?: string; opacity?: number; dashed?: boolean } | null;
   wrongMask?: Uint8Array | null;
-  /** 1 = draw that point as an outlined ring instead of a filled dot (e.g. held-out data). */
-  hollowMask?: Uint8Array | null;
   highlight?: number | null;
   pointRadius?: number;
   pointOpacity?: number;
@@ -61,6 +64,32 @@ function makeScales(width: number, height: number, extent: Extent): PlaneScales 
     toPx: (x, y) => [((x - x0) / span) * width, ((y1 - y) / span) * height],
     fromPx: (px, py) => [x0 + (px / width) * span, y1 - (py / height) * span],
   };
+}
+
+function tracePolylines(ctx: CanvasRenderingContext2D, lines: readonly Float32Array[], s: PlaneScales) {
+  for (const line of lines) {
+    for (let i = 0; i < line.length; i += 2) {
+      const [px, py] = s.toPx(line[i], line[i + 1]);
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+  }
+}
+
+function traceLattice(ctx: CanvasRenderingContext2D, values: Float32Array, res: number, ax: number, ay: number, cell: number) {
+  const [iso] = contours().size([res, res]).thresholds([0.5])(Array.from(values));
+  for (const polygon of iso.coordinates) {
+    for (const ring of polygon) {
+      ring.forEach(([x, y], i) => {
+        // Skip edges along the lattice border: they are not part of the boundary.
+        const onEdge = x <= 0.5 || y <= 0.5 || x >= res - 0.5 || y >= res - 0.5;
+        const px = ax + x * cell;
+        const py = ay + y * cell;
+        if (i === 0 || onEdge) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+    }
+  }
 }
 
 function drawField(ctx: CanvasRenderingContext2D, field: FieldLayer, s: PlaneScales) {
@@ -90,21 +119,9 @@ function drawField(ctx: CanvasRenderingContext2D, field: FieldLayer, s: PlaneSca
   ctx.drawImage(off, ax, ay, bx - ax, by - ay);
 
   if (field.contour) {
-    const [iso] = contours().size([res, res]).thresholds([0.5])(Array.from(values));
-    const cell = (bx - ax) / res;
     ctx.beginPath();
-    for (const polygon of iso.coordinates) {
-      for (const ring of polygon) {
-        ring.forEach(([x, y], i) => {
-          // Skip edges along the lattice border: they are not part of the boundary.
-          const onEdge = x <= 0.5 || y <= 0.5 || x >= res - 0.5 || y >= res - 0.5;
-          const px = ax + x * cell;
-          const py = ay + y * cell;
-          if (i === 0 || onEdge) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-        });
-      }
-    }
+    if (field.lines) tracePolylines(ctx, field.lines, s);
+    else traceLattice(ctx, values, res, ax, ay, (bx - ax) / res);
     ctx.strokeStyle = `rgba(255,255,255,${0.85 * opacity})`;
     ctx.lineWidth = 1.6;
     ctx.stroke();
@@ -166,21 +183,14 @@ export function Plane2D(props: Plane2DProps) {
     }
 
     const r = props.pointRadius ?? Math.max(2.2, size / 190);
-    const { positions, labels, wrongMask, hollowMask } = props;
+    const { positions, labels, wrongMask } = props;
     ctx.globalAlpha = props.pointOpacity ?? 0.92;
-    ctx.lineWidth = 1.3;
     for (let i = 0; i < labels.length; i++) {
       const [px, py] = scales.toPx(positions[2 * i], positions[2 * i + 1]);
       ctx.beginPath();
-      if (hollowMask?.[i]) {
-        ctx.arc(px, py, r * 0.9, 0, Math.PI * 2);
-        ctx.strokeStyle = classColor(labels[i]);
-        ctx.stroke();
-      } else {
-        ctx.arc(px, py, r, 0, Math.PI * 2);
-        ctx.fillStyle = classColor(labels[i]);
-        ctx.fill();
-      }
+      ctx.arc(px, py, r, 0, Math.PI * 2);
+      ctx.fillStyle = classColor(labels[i]);
+      ctx.fill();
     }
     ctx.globalAlpha = 1;
     if (wrongMask) {

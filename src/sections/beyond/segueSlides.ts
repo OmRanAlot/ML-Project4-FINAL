@@ -29,8 +29,9 @@ export const SEGUE_SLIDES: readonly SegueSlide[] = [
     alt: "Meme",
   },
   {
-    line: "And what happens on a real-life dataset?",
+    line: "And what about more neurons?",
+    sub: "A layer can be wider instead of there being more of them. Does that help?",
     image: "meme-2.jpg",
-    alt: "Meme",
+    alt: "A person on the phone in an office buried in paper",
   },
 ];

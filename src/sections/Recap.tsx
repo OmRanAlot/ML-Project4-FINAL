@@ -92,7 +92,7 @@ export function Recap() {
           ConvNetJS 2D demo; R2D3's <em>A Visual Introduction to Machine Learning</em>.
         </p>
         <p className="hint">
-          Two questions left: are more layers always better, and what happens on a real-life dataset? Keep scrolling.
+          Two questions left: are more layers always better, and what about more neurons? Keep scrolling.
         </p>
       </div>
     </section>

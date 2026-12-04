@@ -2,13 +2,15 @@ import type { CSSProperties, ReactNode } from "react";
 import { useScrollProgress } from "../hooks/useScrollProgress";
 
 /** How much scrolling (in viewport heights) each step takes while the section is pinned. */
-const VH_PER_STEP = 110;
+const DEFAULT_VH_PER_STEP = 110;
 
 interface ScrollyProps {
   steps: ReactNode[];
   /** Renders the pinned graphic for continuous progress t in [0, steps.length]. */
   graphic: (t: number, active: number) => ReactNode;
   id?: string;
+  /** Scroll length of each step, in viewport heights. */
+  vhPerStep?: number;
 }
 
 /**
@@ -16,12 +18,12 @@ interface ScrollyProps {
  * Scrolling drives the graphic continuously, while the text stays put and only swaps
  * when the reader crosses into the next step.
  */
-export function Scrolly({ steps, graphic, id }: ScrollyProps) {
+export function Scrolly({ steps, graphic, id, vhPerStep = DEFAULT_VH_PER_STEP }: ScrollyProps) {
   const { containerRef, t, active, scrollToStep } = useScrollProgress(steps.length);
   const within = t - active;
   const style = {
     ["--scrolly-steps" as string]: steps.length,
-    ["--scrolly-vh-per-step" as string]: `${VH_PER_STEP}vh`,
+    ["--scrolly-vh-per-step" as string]: `${vhPerStep}vh`,
   } as CSSProperties;
 
   return (
